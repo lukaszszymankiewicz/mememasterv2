@@ -4,6 +4,10 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36",
+}
+
 
 def requests_retry_session(
     retries=3,
@@ -41,12 +45,15 @@ def get_url_content(url: str) -> str:
     """
     try:
         session = requests_retry_session()
-        response = session.get(url, timeout=10)
+        response = session.get(url=url, timeout=10, headers=HEADERS)
         response.raise_for_status()
 
     except RemoteDisconnected:
         print("RemoteDisconnected error occurred. Consider retrying the request.")
     except requests.exceptions.RequestException as e:
         print(f"Request failed: {e}")
+
+    if not response.ok:
+        print("Something wrong with the connection!")
 
     return response.content
